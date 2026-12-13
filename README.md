@@ -46,7 +46,8 @@ dsh plugin --profile desktop add link:<本目录绝对路径>
 dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 ```
 
-> npm 包 `dsh-plugin-session-delete-complete` 预留中，发布后可直接 `add dsh-plugin-session-delete-complete`。
+> 分发方式：Git 仓库 + 插件市场索引。npm 上另有一个同名占位包（`0.0.0-stage`，npm 新账号首次发布被暂存机制挂住），
+> 不代表本插件的安装途径；**不要从 npm 安装**。
 
 ## 插件市场索引
 
