@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "title": {
+    "en": "xiaojing's DSH plugins",
+    "zh": "小鲸的 DSH 插件"
+  },
+  "description": {
+    "en": "Small, tested plugins for DeepSeek Harness.",
+    "zh": "给 DeepSeek Harness 的小插件，能测的都测过。"
+  },
+  "metadata": {},
+  "plugins": [
+    {
+      "name": "dsh-plugin-session-delete-complete",
+      "title": {
+        "en": "Delete session (complete)",
+        "zh": "删除会话（彻底）"
+      },
+      "description": {
+        "en": "Restore a real delete for DSH sessions: log, projection cache, workspace bookkeeping and archive/pin sets, with a pre-delete digest preview, a per-workspace batch panel, and a subagent cascade that leaves side conversations and plain forks alone.",
+        "zh": "把 DSH 消失的「删除会话」补回来并删彻底：日志、投影缓存、工作区记账、归档/置顶集合；带删除前摘要预览、按工作区的批量面板，子代理级联但不动侧对话与分叉。"
+      },
+      "author": "shaoxia386",
+      "homepage": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete",
+      "repository": {
+        "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797141000,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete",
+            "commit": "4ca4c301675f63e0d7eced1e7d962c9f5d838a30"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
