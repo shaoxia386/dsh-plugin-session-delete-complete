@@ -1,0 +1,5 @@
+﻿~\mobile-remote\session-activity.json
+~\mobile-remote\session-message-time.json
+~\storages\workspace.json
+~\storages\session_projcache\sessions\session-5f8e2cea-3967-4cb5-8a42-40603a7f286d.json
+~\storages\session_projcache\sessions\session-ede59bcd-e818-4bda-b5df-a723354e4e00.json

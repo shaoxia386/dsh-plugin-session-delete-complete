@@ -1,0 +1,7 @@
+# dsh-plugin-session-delete-complete bundle patch.
+#
+# Row id IS the package name: loader row ids share one global namespace, so a
+# short id could be captured by another bundle's override.
+- insert:
+    - id: dsh-plugin-session-delete-complete
+      name: dsh-plugin-session-delete-complete

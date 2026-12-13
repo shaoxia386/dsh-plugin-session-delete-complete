@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Delete session",
+    "description": "Restores a real \"Delete session\" item in the session menu: permanently removes the session log directory and drops its archive and pin ids; a live session is refused rather than closed."
+  }
+}

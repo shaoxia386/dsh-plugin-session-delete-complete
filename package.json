@@ -1,0 +1,53 @@
+{
+  "name": "dsh-plugin-session-delete-complete",
+  "version": "1.0.0",
+  "description": "Delete DeepSeek Harness sessions completely: session log, projection cache, workspace bookkeeping and archive/pin sets — with a preview, a per-workspace batch panel, subagent cascade, and a stop-first policy that aborts untouched when a session will not stop.",
+  "license": "MIT",
+  "author": "shaoxia386",
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "dsh-session-delete-prune": "./prune-ledger.mjs"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "prune-ledger.mjs"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "session",
+    "delete",
+    "cleanup",
+    "cascade"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git"
+  },
+  "homepage": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete#readme",
+  "bugs": {
+    "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  }
+}
