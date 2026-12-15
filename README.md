@@ -46,8 +46,8 @@ dsh plugin --profile desktop add link:<本目录绝对路径>
 dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 ```
 
-> 分发方式：Git 仓库 + 插件市场索引。npm 上另有一个同名占位包（`0.0.0-stage`，npm 新账号首次发布被暂存机制挂住），
-> 不代表本插件的安装途径；**不要从 npm 安装**。
+> 也可以从 npm 装：`dsh plugin --profile desktop add dsh-plugin-session-delete-complete`（当前 latest 1.0.1）。
+> registry 上的 `0.0.0-stage` 是 npm 首次发布时留下的占位版本，不是 latest，正常安装不会选中它。
 
 ## 插件市场索引
 
