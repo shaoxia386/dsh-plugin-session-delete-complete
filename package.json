@@ -2,7 +2,7 @@
   "name": "dsh-plugin-session-delete-complete",
   "version": "1.0.1",
   "description": "Delete DeepSeek Harness sessions completely: session log, projection cache, workspace bookkeeping and archive/pin sets — with a preview, a per-workspace batch panel, subagent cascade, and a stop-first policy that aborts untouched when a session will not stop.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "shaoxia386",
   "type": "module",
   "main": "lib/index.js",

@@ -94,4 +94,4 @@ node _test/real-data.mjs            # 跑真实 $DSH_HOME 的只读校验
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) — MIT 风格条款，但排除 Anthropic, PBC 及其关联方。这是 source-available 协议，不是 OSI 批准的开源协议；完整条款见 [LICENSE](LICENSE)。
