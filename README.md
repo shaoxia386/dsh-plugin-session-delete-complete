@@ -46,8 +46,16 @@ dsh plugin --profile desktop add link:<本目录绝对路径>
 dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 ```
 
-> 也可以从 npm 装：`dsh plugin --profile desktop add dsh-plugin-session-delete-complete`（当前 latest 1.0.1）。
+> npm 上最新仍是 1.0.1（最后一次 npm 发布）；**1.0.2 起只在 GitHub / 插件市场索引分发**，市场按 `index.json` 里钉住的 git commit 安装，不依赖 npm。
 > registry 上的 `0.0.0-stage` 是 npm 首次发布时留下的占位版本，不是 latest，正常安装不会选中它。
+
+## 内核兼容
+
+- **1.0.2 是兼容性发布，运行时代码没有改动。**
+- `0.3.0-rc.5`：已装进隔离的 rc.5 web profile 并启动通过；宿主 RPC `sessionDelete/listSessions` 返回 `ok: true`，`preview` 进入业务层（不存在的会话返回「找不到这个会话的记录」）。四个单元测试文件也全部通过。
+- 与 rc.4 逐包对照：本插件用到的 Host / Client 接口包（`dsh-agent`、`dsh-session-store`、`dsh-workspace`、`dsh-session-persistence-jsonl`、`dsh-session-projection-cache`、`dsh-typert-registry`、`dsh-api-gateway`、`dsh-client-ui-context-menu`、`dsh-client-ui-primitives` 等）源码与 rc.4 相同，只有版本号或构建号变化；rc.5 的改动不在这些接口上。
+- `engines.dsh` 仍是 `^0.3.0-rc.1`，它已经接受 rc.1–rc.5 与 0.3.x 正式版；0.4.0-alpha.1 未验证、不在范围内。
+- 未完成的部分：rc.5 **桌面端**里的真实菜单点击与删除实测还没做（隔离验证跑的是 web profile）；等 rc.5 装进桌面后补一次 GUI 实点。
 
 ## 插件市场索引
 
