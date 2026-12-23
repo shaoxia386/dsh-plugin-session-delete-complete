@@ -37,6 +37,34 @@
           }
         }
       ]
+    },
+    {
+      "name": "dsh-plugin-persona-router",
+      "title": {
+        "en": "Persona router",
+        "zh": "人设路由"
+      },
+      "description": {
+        "en": "Switch the system-prompt persona by model family: nine built-in families each read their own Markdown persona file, re-read at prompt assembly when changed, without restarting.",
+        "zh": "按模型家族切换系统提示词人设：九个内置家族各读自己的 Markdown 人设文件，改文件后下一次组装即生效、无需重启。"
+      },
+      "author": "shaoxia386",
+      "homepage": "https://github.com/shaoxia386/dsh-plugin-persona-router",
+      "repository": {
+        "url": "https://github.com/shaoxia386/dsh-plugin-persona-router"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797998201,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-persona-router.git",
+            "commit": "482ce532fcde1c738bf41f7008459fb7e43ad497"
+          },
+          "engines": {}
+        }
+      ]
     }
   ]
 }
