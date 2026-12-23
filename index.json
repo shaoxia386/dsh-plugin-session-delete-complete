@@ -27,6 +27,18 @@
       },
       "versions": [
         {
+          "version": "1.0.2",
+          "publishTimestamp": 1798055102,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git",
+            "commit": "f96b2b6a62ace219aa13dd1bf4a474a1eb90f1a1"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        },
+        {
           "version": "1.0.1",
           "publishTimestamp": 1797141542,
           "source": {
@@ -54,6 +66,18 @@
         "url": "https://github.com/shaoxia386/dsh-plugin-persona-router"
       },
       "versions": [
+        {
+          "version": "0.1.1",
+          "publishTimestamp": 1798055101,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-persona-router.git",
+            "commit": "808ff3c5d549a6ab44c4ab7ef44dc5dc024650ba"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0 || ^0.3.0-rc.4"
+          }
+        },
         {
           "version": "0.1.0",
           "publishTimestamp": 1797998201,
