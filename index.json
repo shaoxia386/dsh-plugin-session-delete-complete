@@ -17,8 +17,8 @@
         "zh": "删除会话（彻底）"
       },
       "description": {
-        "en": "Restore a real delete for DSH sessions: log, projection cache, workspace bookkeeping and archive/pin sets, with a pre-delete digest preview, a per-workspace batch panel, and a subagent cascade that leaves side conversations and plain forks alone.",
-        "zh": "把 DSH 消失的「删除会话」补回来并删彻底：日志、投影缓存、工作区记账、归档/置顶集合；带删除前摘要预览、按工作区的批量面板，子代理级联但不动侧对话与分叉。"
+        "en": "Restore a real delete for DSH sessions: log, projection cache, workspace bookkeeping and archive/pin sets, with a pre-delete digest preview and a per-workspace batch panel. On DSH 0.4.0+ it delegates to the kernel's native WorkspaceRegistry.deleteSession transaction (subagent and side descendants); DSH 0.3.x keeps the stop-first manual pipeline.",
+        "zh": "把 DSH 消失的「删除会话」补回来并删彻底：日志、投影缓存、工作区记账、归档/置顶集合；带删除前摘要预览、按工作区的批量面板。DSH 0.4.0+ 交给内核原生 WorkspaceRegistry.deleteSession（级联子代理与侧对话），0.3.x 保留先停后删的回退路径。"
       },
       "author": "shaoxia386",
       "homepage": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete",
@@ -26,6 +26,18 @@
         "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete"
       },
       "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1798461661,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git",
+            "commit": "3ee4374bb2a488db4a8cea925c663ca291cfc1c1"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1 || ^0.4.0-rc.1"
+          }
+        },
         {
           "version": "1.0.2",
           "publishTimestamp": 1798055102,
@@ -57,8 +69,8 @@
         "zh": "人设路由"
       },
       "description": {
-        "en": "Switch the system-prompt persona by model family: nine built-in families each read their own Markdown persona file, re-read at prompt assembly when changed, without restarting.",
-        "zh": "按模型家族切换系统提示词人设：九个内置家族各读自己的 Markdown 人设文件，改文件后下一次组装即生效、无需重启。"
+        "en": "Switch the system-prompt persona by model family: ten built-in families (including GPT / longniang) each read their own Markdown persona file, re-read at prompt assembly when changed, without restarting.",
+        "zh": "按模型家族切换系统提示词人设：十个内置家族（含 GPT 系龙娘）各读自己的 Markdown 人设文件，改文件后下一次组装即生效、无需重启。"
       },
       "author": "shaoxia386",
       "homepage": "https://github.com/shaoxia386/dsh-plugin-persona-router",
@@ -66,6 +78,18 @@
         "url": "https://github.com/shaoxia386/dsh-plugin-persona-router"
       },
       "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798461661,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-persona-router.git",
+            "commit": "da583c6560493dabc1e586897d085dca4a182025"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0 || ^0.3.0-rc.4 || ^0.4.0-rc.1"
+          }
+        },
         {
           "version": "0.1.1",
           "publishTimestamp": 1798055101,
