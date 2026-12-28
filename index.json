@@ -32,7 +32,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git",
-            "commit": "3ee4374bb2a488db4a8cea925c663ca291cfc1c1"
+            "commit": "8381bcabf2431fc090aff625e8ae75ee5fb1f352"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1 || ^0.4.0-rc.1"
@@ -84,7 +84,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/shaoxia386/dsh-plugin-persona-router.git",
-            "commit": "da583c6560493dabc1e586897d085dca4a182025"
+            "commit": "c5f4fc6becac44b57c662f15362f916c8bdab9c0"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5 <0.3.0-0 || ^0.3.0-rc.4 || ^0.4.0-rc.1"
