@@ -5,31 +5,37 @@
 DSH 0.3.0 的会话菜单只剩「归档」，`sessionPersistence` 没有 delete，注册表「移除工作区」的文案也写着「会话记录会保留」。
 这个插件补上删除，并把删除做完整：日志、投影缓存、工作区记账、归档/置顶集合一次清干净。
 
-English summary: restore a real *delete* for DSH sessions — log directory, projection cache, workspace bookkeeping, archive/pin sets — with a pre-delete digest preview, a per-workspace batch panel, and a subagent cascade that never touches side conversations or plain forks.
+English summary: restore a real *delete* for DSH sessions — log directory, projection cache, workspace bookkeeping, archive/pin sets — with a pre-delete digest preview and a per-workspace batch panel. On DSH 0.4.0+ it delegates to the kernel's own `WorkspaceRegistry.deleteSession` transaction; on 0.3.x it keeps the original stop-first manual pipeline.
 
 ## 三个入口
 
-1. **会话「…」菜单 → 删除会话**：先弹**预览**——标题、大小、消息条数、会一并删除的子代理数量，
+1. **会话「…」菜单 → 删除会话**：先弹**预览**——标题、大小、消息条数、会一并删除的关联会话数量，
    下面是「最近的提问（最多 8 条，每条压成一行）」+「最后一段回复（三行截断）」。预览只为认脸，不搬正文。
-2. **工作区菜单 → 清理会话…**：按工作区列出磁盘上的会话（标题、大小、创建时间、`+N 子` 徽标），可全选/勾选，一次删一批。
+2. **工作区菜单 → 清理会话…**：按工作区列出磁盘上的会话（标题、大小、创建时间、`+N 关联` 徽标），可全选/勾选，一次删一批。
 3. **启动清扫**：挂载 5 秒后，把「`session-` 前缀、日志目录已不在、又不在运行」的记账从 `sessionIds`、
    `archivedSessionIds`、`pinnedSessionIds` 里摘掉（清历史遗留）。
 
 ## 它做什么
 
-- **先停后删**：先把所有目标会话停掉（`cancel({kind:'disposed'})` → `whenIdle()` 最多等 10 s → `scope.dispose()` → 从 `agents`/`sessions` 摘除）；
-  任何一个停不下来就**整体中止、一个文件都不删**；
-- **级联子代理会话**：按 `origin === 'subagent'` 的 `parentSession` 链展开后代，一起走同一套流程；
-  **侧对话（`origin: 'side'`）与普通分叉不受影响**——一个是独立对话，一个根本不写 `parentSession`；
-- 删完再销账：`Workspace#detachSession` 把 id 从 `sessionIds` 里真正移掉（读实体原始记录），再清归档/置顶集合；
-- 删掉它的投影缓存 `$DSH_HOME/storages/session_projcache/sessions/<session-id>.json`；
-- 返回释放的字节数、级联数、停止数，删完给一条 toast。
+- **DSH 0.4.0+：交给内核的正式删除事务**。`WorkspaceRegistry.deleteSession(id)` 现在是官方能力：
+  - 删除集按 `parentSession` 级联 `origin === 'subagent'` 与 `origin === 'side'` 的后代（普通分叉、rewind 不跟）；
+  - 通过 `workspace/session-stop` 停止运行中的会话，经 `SessionPersistence.reserveDeletion(id)` 取得跨进程写锁，
+    再用 `reservation.delete()` 删存储历史，最后清工作区成员、归档与置顶记账并广播 `workspace/session-deleted`；
+  - 本插件负责预览、列表、批量入口，并在调用前量大小、调用后清投影缓存；不再手写删文件与私有注册表操作。
+- **DSH 0.3.x 回退路径（保留）**：
+  - **先停后删**：先把所有目标会话停掉（`cancel({kind:'disposed'})` → `whenIdle()` 最多等 10 s → `scope.dispose()` → 从 `agents`/`sessions` 摘除）；
+    任何一个停不下来就**整体中止、一个文件都不删**；
+  - **级联子代理会话**：按 `origin === 'subagent'` 的 `parentSession` 链展开后代，一起走同一套流程；
+  - 删完再销账：`Workspace#detachSession` 把 id 从 `sessionIds` 里真正移掉（读实体原始记录），再清归档/置顶集合；
+  - 删掉它的投影缓存 `$DSH_HOME/storages/session_projcache/sessions/<session-id>.json`；
+  - 返回释放的字节数、级联数、停止数，删完给一条 toast。
 
 ## 它不做什么
 
-- **不删侧对话**：`origin === 'side'` 是从某句话分出去的独立对话，删主会话不该带走它；
+- **级联语义跟内核走**：0.3.x 回退路径不删侧对话（`origin === 'side'`）；**0.4.0+ 交给官方 `deleteSession`，官方删除集包含侧对话**，
+  预览与确认框会按当前内核标明「关联会话」数量；
 - 不碰 prompt、凭据、设置、`AGENTS.md`、`skills/`、`profiles/`、其它插件自己的数据；
-- 目录必须落在 `$DSH_HOME/sessions` 下，且必须是该会话自己的目录，否则拒绝；
+- 0.3.x 回退路径要求目录必须落在 `$DSH_HOME/sessions` 下且是该会话自己的目录，否则拒绝；0.4.0+ 由持久化后端与 `reserveDeletion` 校验；
 - 不做回收站。删掉就是永久删除（本机无卷影副本）；
 - 不删派生搜索索引：`dsh-session-query-sqlite` 的库路径是**显式配置项**，没有可安全推断的默认位置，宁可不碰。
 
@@ -51,11 +57,12 @@ dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 
 ## 内核兼容
 
-- **1.0.2 是兼容性发布，运行时代码没有改动。**
-- `0.3.0-rc.5`：已装进隔离的 rc.5 web profile 并启动通过；宿主 RPC `sessionDelete/listSessions` 返回 `ok: true`，`preview` 进入业务层（不存在的会话返回「找不到这个会话的记录」）。四个单元测试文件也全部通过。
-- 与 rc.4 逐包对照：本插件用到的 Host / Client 接口包（`dsh-agent`、`dsh-session-store`、`dsh-workspace`、`dsh-session-persistence-jsonl`、`dsh-session-projection-cache`、`dsh-typert-registry`、`dsh-api-gateway`、`dsh-client-ui-context-menu`、`dsh-client-ui-primitives` 等）源码与 rc.4 相同，只有版本号或构建号变化；rc.5 的改动不在这些接口上。
-- `engines.dsh` 仍是 `^0.3.0-rc.1`，它已经接受 rc.1–rc.5 与 0.3.x 正式版；0.4.0-alpha.1 未验证、不在范围内。
-- 未完成的部分：rc.5 **桌面端**里的真实菜单点击与删除实测还没做（隔离验证跑的是 web profile）；等 rc.5 装进桌面后补一次 GUI 实点。
+- **1.1.0 是 DSH 0.4.0 对齐版**：`engines.dsh` 改为 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
+  - DSH 0.4.0+ 检测到 `workspaceRegistry.deleteSession` 后走内核原生删除事务；列表改用 `workspace.defaultEnvironmentId` + `registry.environments.mainDirectory` 取目录、按工作区成员关系分组（0.4 的 `Workspace.path` 已移除，分组不再依赖会话 cwd）。
+  - DSH 0.3.x 自动走原回退路径，行为与 1.0.2 相同。
+- 自检：`delete-service.test.mjs` 覆盖 0.3 回退路径与 0.4 原生路径（含侧对话级联、receipt、目录/分组），`preview`、`ledger-prune`、`paths` 测试全通过。
+- **尚未完成的验证**：没有在真实 DSH 0.4.0-rc.1 运行时里安装点测（0.4 路径按官方 `workspaceRegistry` / `sessionPersistence` 源码对齐，用桩上下文单测）；等内核升级时补真实运行时验证。
+- 1.0.2 的 rc.5 验证记录：已装进隔离的 rc.5 web profile 并启动通过；宿主 RPC `sessionDelete/listSessions` 返回 `ok: true`，`preview` 进入业务层；四个单元测试文件通过。
 
 ## 插件市场索引
 
@@ -70,7 +77,7 @@ git+https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git
 ## 与 `dsh-plugin-session-cleaner` 的取舍
 
 读过它的源码（MIT）后照搬三点：**先停后删、停不住就整体中止、删完再销账**。
-两处刻意不同：它的级联只按 `parentSession` 走，会把侧对话一并删掉；它拒绝删除当前打开的会话，而本插件的用途恰好是删掉刚用完的那个。
+0.3.x 回退路径里，它的级联只按 `parentSession` 走（含侧对话），本插件只级联 `subagent`；**0.4.0+ 改用官方 `deleteSession` 后，两者级联范围一致（subagent + side）**。它拒绝删除当前打开的会话，而本插件的用途恰好是删掉刚用完的那个（0.4 原生路径由内核的 `workspace/session-stop` 负责先停）。
 
 ## 离线补刀（可选）
 
@@ -87,7 +94,7 @@ DSH 运行中会拒绝执行（内存注册表会把写入覆盖掉）。
 
 - 侧栏那一行不一定立刻消失：归档中的会话删除时 `unarchiveSession` 会触发注册表变更，行会自己消失；
   未归档的会话删完若还挂着，按一次 F5。
-- 只支持 JSONL 持久化后端（0.3.0 desktop 默认）。别的后端没有 `location`，路径推导会走 `header.cwd`。
+- 预览与列表仍按 JSONL 日志读取（0.3.x / 0.4 默认 desktop 后端）。0.4 原生删除本身交给 `sessionPersistence.reserveDeletion`，支持哪些后端由 `capabilities().delete` 决定；非 JSONL 后端没有 `location` 时，预览/大小统计可能退回按 `header.cwd` 推导。
 - 启动清扫假定会话日志就在本机；若启用「执行主机（exec-host）」把会话放在远端，这项需要关掉。
 
 ## 自检

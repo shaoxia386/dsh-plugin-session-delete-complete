@@ -271,6 +271,78 @@ check('closeLiveSession is a no-op when idle', (await closeLiveSession(stubCtx({
   check('sweep reports what it removed', swept.length === 3, `${swept.length}: ${swept.join(',')}`)
 }
 
+// 12. DSH 0.4.0 native deletion: delegate the whole transaction to workspaceRegistry.deleteSession
+{
+  persistence = await seedFamily()
+  const calls = []
+  const membership = { ids: [parent, child, grandchild, side, other], detached: [] }
+  const nativeRegistry = {
+    calls,
+    membership,
+    environments: { mainDirectory: (id) => (id === 'env-1' ? 'D:\\probe' : '') },
+    list: () => [{
+      id: 'w-native',
+      title: '杂项',
+      defaultEnvironmentId: 'env-1',
+      get sessionIds() { return membership.ids.slice() },
+      get record() { return { sessionIds: membership.ids.slice(), title: '杂项' } },
+      async detachSession(id) { membership.detached.push(id); membership.ids = membership.ids.filter((x) => x !== id) },
+    }],
+    async unarchiveSession() {},
+    async unpinSession() {},
+    async deleteSession(sessionId) {
+      calls.push(`deleteSession:${sessionId}`)
+      // DSH 0.4.0's official deletion set: subagent and side descendants.
+      const ids = [sessionId, child, grandchild, side]
+      for (const id of ids) {
+        await fsp.rm(join(sessionsRoot, id), { recursive: true, force: true })
+        membership.ids = membership.ids.filter((x) => x !== id)
+      }
+      return ids
+    },
+  }
+  const nativeCtx = stubCtx({ persistence, registry: nativeRegistry })
+  const nativeService = createDeleteService(nativeCtx)
+  const nativePreview = await nativeService.preview(parent)
+  check('native preview marks itself native', nativePreview.native === true, JSON.stringify({ native: nativePreview.native }))
+  check('native preview lists all related conversations including side', nativePreview.related.join(',') === `${child},${side},${grandchild}`, nativePreview.related.join(','))
+  const nativeReceipt = await nativeService.deleteSession(parent)
+  check('native delete delegates to workspaceRegistry.deleteSession', calls.join(',') === `deleteSession:${parent}`, calls.join(','))
+  check('native delete removes the official deletion set', [parent, child, grandchild, side].every((id) => !existsSync(join(sessionsRoot, id))))
+  check('native delete leaves unrelated session intact', existsSync(join(sessionsRoot, other)))
+  check('native receipt reports the official cascade', nativeReceipt.cascaded === 3, JSON.stringify(nativeReceipt))
+  check('native receipt reports bytes of all related logs', nativeReceipt.bytes === 4 * 1024, JSON.stringify(nativeReceipt))
+  check('native receipt reports cache removals', nativeReceipt.cacheRemoved === 4, JSON.stringify(nativeReceipt))
+  check('native receipt lists deleted ids root first', nativeReceipt.deletedIds.join(',') === `${parent},${child},${grandchild},${side}`, JSON.stringify(nativeReceipt.deletedIds))
+  check('native path did not use the legacy private detach', nativeCtx.agents.detached === undefined)
+}
+
+// 13. DSH 0.4.0 listing: directory comes from the default environment, grouping from workspace membership
+{
+  persistence = await seedFamily()
+  const membership = { ids: [parent, child, side, other] }
+  const nativeRegistry = {
+    environments: { mainDirectory: (id) => (id === 'env-1' ? 'D:\\probe' : '') },
+    list: () => [{
+      id: 'w-native',
+      title: '杂项',
+      defaultEnvironmentId: 'env-1',
+      get sessionIds() { return membership.ids.slice() },
+      get record() { return { sessionIds: membership.ids.slice(), title: '杂项' } },
+      async detachSession() {},
+    }],
+    async unarchiveSession() {},
+    async unpinSession() {},
+    async deleteSession() { return [] },
+  }
+  const listing = await createDeleteService(stubCtx({ persistence, registry: nativeRegistry })).listSessions()
+  const group = listing.groups.find((entry) => entry.workspaceId === 'w-native')
+  check('0.4 listing reads directory from environments.mainDirectory', group?.path === 'D:\\probe', JSON.stringify(group && { path: group.path }))
+  check('0.4 listing groups by workspace membership, not session cwd', group?.sessions.some((row) => row.id === parent) && group?.sessions.some((row) => row.id === other), group?.sessions.map((row) => row.id).join(','))
+  check('0.4 listing hides subagent rows', group?.sessions.every((row) => row.id !== child), group?.sessions.map((row) => row.id).join(','))
+  check('0.4 listing counts side conversations as related', group?.sessions.find((row) => row.id === parent)?.related === 2, JSON.stringify(group?.sessions.find((row) => row.id === parent)))
+}
+
 await fsp.rm(home, { recursive: true, force: true })
 console.log(results.join('\n'))
 process.exit(results.some((line) => line.startsWith('FAIL')) ? 1 : 0)
