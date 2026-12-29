@@ -27,6 +27,18 @@
       },
       "versions": [
         {
+          "version": "1.1.1",
+          "publishTimestamp": 1798520072,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shaoxia386/dsh-plugin-session-delete-complete.git",
+            "commit": "091a93c615f11330c3a455e037cccef304b30226"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1 || ^0.4.0-rc.1"
+          }
+        },
+        {
           "version": "1.1.0",
           "publishTimestamp": 1798461661,
           "source": {
