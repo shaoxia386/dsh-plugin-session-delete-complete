@@ -57,6 +57,7 @@ dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 
 ## 内核兼容
 
+- **1.1.1 配色修复**：删除预览弹窗、批量清理面板与操作提示固定为白底深色字（`#fff` / `#1f2328`，次要文字 `#57606a`），不再引用 DSH 主题变量，深色主题下也能看清。
 - **1.1.0 是 DSH 0.4.0 对齐版**：`engines.dsh` 改为 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
   - DSH 0.4.0+ 检测到 `workspaceRegistry.deleteSession` 后走内核原生删除事务；列表改用 `workspace.defaultEnvironmentId` + `registry.environments.mainDirectory` 取目录、按工作区成员关系分组（0.4 的 `Workspace.path` 已移除，分组不再依赖会话 cwd）。
   - DSH 0.3.x 自动走原回退路径，行为与 1.0.2 相同。
