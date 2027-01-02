@@ -156,6 +156,66 @@ async function seedFamily() {
   ])
 }
 
+/**
+ * DSH 0.4 native fixture whose root session is live (agent + session entry):
+ * deleteSession throws SessionAlreadyOwnedError until the live entry is gone.
+ * @param {any} persistenceRef - the persistence stub to expose.
+ * @param {{stuck?: boolean}} options - when stuck, the agent never becomes idle.
+ * @returns {{ctx: any, log: string[], calls: () => number}} fixture.
+ */
+function liveNativeFixture(persistenceRef, { stuck = false } = {}) {
+  const log = []
+  const agent = {
+    id: parent,
+    status: 'running',
+    cancel: (cause) => log.push(`cancel:${cause.kind}`),
+    whenIdle: stuck ? () => new Promise(() => {}) : async () => { log.push('whenIdle') },
+    scope: { dispose: async () => { log.push('scope.dispose') } },
+    session: { header: { id: parent } },
+  }
+  const agentStore = new Map([[parent, agent]])
+  const agents = {
+    store: agentStore,
+    get: (id) => agentStore.get(id),
+    list: () => [...agentStore.values()],
+    detachEntered: (entry) => { log.push('agents.detach'); agentStore.delete(entry.id) },
+  }
+  const sessionStore = new Map([[parent, { id: parent, header: { id: parent } }]])
+  const sessions = {
+    store: sessionStore,
+    get: (id) => sessionStore.get(id),
+    list: () => [...sessionStore.values()],
+    detachEntered: (entry) => { log.push('sessions.detach'); sessionStore.delete(entry.id) },
+  }
+  let nativeCalls = 0
+  const nativeRegistry = registryStub()
+  nativeRegistry.deleteSession = async (id) => {
+    nativeCalls += 1
+    log.push(`native:${nativeCalls}`)
+    if (sessionStore.get(parent) !== undefined) {
+      const error = new Error(`session "${id}" is already owned by an active write handle`)
+      error.name = 'SessionAlreadyOwnedError'
+      throw error
+    }
+    const ids = [parent, child, grandchild, side]
+    for (const target of ids) await fsp.rm(join(sessionsRoot, target), { recursive: true, force: true })
+    return ids
+  }
+  const ctx = {
+    log,
+    agents,
+    sessions,
+    get(name) {
+      if (name === 'sessionPersistence') return persistenceRef
+      if (name === 'agents') return agents
+      if (name === 'sessions') return sessions
+      if (name === 'workspaceRegistry') return nativeRegistry
+      return undefined
+    },
+  }
+  return { ctx, log, calls: () => nativeCalls }
+}
+
 // 1. cascade planning: subagent descendants only, side conversation excluded
 let persistence = await seedFamily()
 const descendants = await collectSubagentDescendants(persistence, parent)
@@ -341,6 +401,27 @@ check('closeLiveSession is a no-op when idle', (await closeLiveSession(stubCtx({
   check('0.4 listing groups by workspace membership, not session cwd', group?.sessions.some((row) => row.id === parent) && group?.sessions.some((row) => row.id === other), group?.sessions.map((row) => row.id).join(','))
   check('0.4 listing hides subagent rows', group?.sessions.every((row) => row.id !== child), group?.sessions.map((row) => row.id).join(','))
   check('0.4 listing counts side conversations as related', group?.sessions.find((row) => row.id === parent)?.related === 2, JSON.stringify(group?.sessions.find((row) => row.id === parent)))
+}
+
+// 14. DSH 0.4.0 native path with a live current session: the kernel stop only cancels,
+// the plugin releases the writer itself and retries until the transaction can take the lock
+{
+  persistence = await seedFamily()
+  const fixture = liveNativeFixture(persistence)
+  const receiptLive = await createDeleteService(fixture.ctx).deleteSession(parent)
+  check('native live: first attempt hits the open writer, then succeeds after release', fixture.calls() === 2 && fixture.log.join(',') === 'native:1,cancel:disposed,whenIdle,scope.dispose,agents.detach,sessions.detach,native:2', fixture.log.join(','))
+  check('native live: files are removed by the retried native transaction', [parent, child, grandchild, side].every((id) => !existsSync(join(sessionsRoot, id))) && existsSync(join(sessionsRoot, other)))
+  check('native live: receipt reports the closed session and the official cascade', receiptLive.closed === 1 && receiptLive.cascaded === 3, JSON.stringify(receiptLive))
+}
+
+// 15. DSH 0.4.0 native path: a live session that will not drain aborts before any retry
+{
+  persistence = await seedFamily()
+  const fixture = liveNativeFixture(persistence, { stuck: true })
+  let stillRunning = ''
+  try { await createDeleteService(fixture.ctx).deleteSession(parent) } catch (error) { stillRunning = String(error.message) }
+  check('native live stuck: refused as still running', stillRunning.includes('还在运行') && fixture.calls() === 1, stillRunning)
+  check('native live stuck: no files removed', [parent, child, grandchild, side].every((id) => existsSync(join(sessionsRoot, id))))
 }
 
 await fsp.rm(home, { recursive: true, force: true })

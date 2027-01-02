@@ -57,12 +57,13 @@ dsh plugin --profile desktop remove dsh-plugin-session-delete-complete
 
 ## 内核兼容
 
+- **1.2.0 修「当前会话删不掉」**：DSH 0.4 的 `workspace/session-stop` 监听只取消回合，仍存活的 Agent 会一直握着会话写句柄，原生 `deleteSession` 因此报 `session "…" is already owned by an active write handle`（删当前打开的会话必中）。现在遇到该错误时先走旧路径停会话（`cancel({kind:'disposed'})` → `whenIdle()` → `scope.dispose()` → 摘出 `agents`/`sessions` 注册表，`session/disposed` 会让持久化后端关闭写句柄），再重试内核原生事务（最多 8 秒，40→250 ms 退避）。当前打开的会话也能删；删的是当前会话时，客户端通过 `dsh.sessions.current` 认出并调用 `uiWorkspace.startSession()` 切到新会话。`delete-service.test.mjs` 57 PASS（新增 5 条：首次占用→释放→重试成功；停不下来则中止且不删文件）。
 - **1.1.1 配色修复**：删除预览弹窗、批量清理面板与操作提示固定为白底深色字（`#fff` / `#1f2328`，次要文字 `#57606a`），不再引用 DSH 主题变量，深色主题下也能看清。
 - **1.1.0 是 DSH 0.4.0 对齐版**：`engines.dsh` 改为 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
   - DSH 0.4.0+ 检测到 `workspaceRegistry.deleteSession` 后走内核原生删除事务；列表改用 `workspace.defaultEnvironmentId` + `registry.environments.mainDirectory` 取目录、按工作区成员关系分组（0.4 的 `Workspace.path` 已移除，分组不再依赖会话 cwd）。
   - DSH 0.3.x 自动走原回退路径，行为与 1.0.2 相同。
 - 自检：`delete-service.test.mjs` 覆盖 0.3 回退路径与 0.4 原生路径（含侧对话级联、receipt、目录/分组），`preview`、`ledger-prune`、`paths` 测试全通过。
-- **尚未完成的验证**：没有在真实 DSH 0.4.0-rc.1 运行时里安装点测（0.4 路径按官方 `workspaceRegistry` / `sessionPersistence` 源码对齐，用桩上下文单测）；等内核升级时补真实运行时验证。
+- **0.4 真实运行时验证状态**：1.2.0 的「被占用的写句柄 → 释放 → 重试」路径按 0.4.0-rc.2 源码对齐并用桩上下文单测；本轮没在已启动的客户端里点测（改 `lib/index.js` 这类代码要重启客户端才加载）。
 - 1.0.2 的 rc.5 验证记录：已装进隔离的 rc.5 web profile 并启动通过；宿主 RPC `sessionDelete/listSessions` 返回 `ok: true`，`preview` 进入业务层；四个单元测试文件通过。
 
 ## 插件市场索引
